@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>SMART SIRAM</title>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+<style>
+
+body{
+  margin:0;
+  background:#121212;
+  font-family:Arial;
+  color:white;
+  text-align:center;
+}
+
+.top{
+  background:#1f1f1f;
+  padding:15px;
+  font-size:22px;
+  font-weight:bold;
+}
+
+.card{
+  background:#1e1e1e;
+  margin:10px;
+  padding:20px;
+  border-radius:15px;
+}
+
+button{
+  width:42%;
+  padding:15px;
+  margin:5px;
+  border:none;
+  border-radius:12px;
+  color:white;
+  font-size:16px;
+}
+
+.on{
+  background:#2ecc71;
+}
+
+.off{
+  background:#e74c3c;
+}
+
+.auto{
+  background:#f39c12;
+}
+
+.manual{
+  background:#3498db;
+}
+
+.status{
+  font-size:18px;
+  margin-top:10px;
+}
+
+#jam{
+  font-size:35px;
+  margin:10px;
+}
+
+input{
+  width:90%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  margin:5px;
+  font-size:16px;
+}
+
+.save{
+  width:95%;
+  background:#9b59b6;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="top">
+SMART SIRAM
+</div>
+
+<div class="card">
+
+<div id="jam">
+00:00:00
+</div>
+
+REALTIME WIB
+
+</div>
+
+<div class="card">
+
+<div class="status">
+STATUS : <span id="statusRelay">MATI</span>
+</div>
+
+<br>
+
+<div class="status">
+MODE : <span id="statusMode">MANUAL</span>
+</div>
+
+</div>
+
+<div class="card">
+
+<button class="on" onclick="kirim('ON')">
+ON
+</button>
+
+<button class="off" onclick="kirim('OFF')">
+OFF
+</button>
+
+<br>
+
+<button class="auto" onclick="kirim('AUTO')">
+AUTO
+</button>
+
+<button class="manual" onclick="kirim('MANUAL')">
+MANUAL
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>JADWAL PAGI</h3>
+
+NYALA PAGI<br>
+<input type="time" id="pagiOn">
+
+<br><br>
+
+MATI PAGI<br>
+<input type="time" id="pagiOff">
+
+<br><br>
+
+<h3>JADWAL SORE</h3>
+
+NYALA SORE<br>
+<input type="time" id="soreOn">
+
+<br><br>
+
+MATI SORE<br>
+<input type="time" id="soreOff">
+
+<br><br>
+
+<button class="save" onclick="simpanJadwal()">
+SIMPAN JADWAL
+</button>
+
+</div>
+
+<script>
+
+const client = mqtt.connect(
+'wss://broker.hivemq.com:8884/mqtt'
+);
+
+const topic = "SMART_CONTROL";
+
+client.on('connect', () => {
+
+  console.log("MQTT CONNECTED");
+
+});
+
+function kirim(data){
+
+  client.publish(topic,data);
+
+  if(data=="ON"){
+    document.getElementById("statusRelay").innerHTML="NYALA";
+    document.getElementById("statusMode").innerHTML="MANUAL";
+  }
+
+  if(data=="OFF"){
+    document.getElementById("statusRelay").innerHTML="MATI";
+    document.getElementById("statusMode").innerHTML="MANUAL";
+  }
+
+  if(data=="AUTO"){
+    document.getElementById("statusMode").innerHTML="AUTO";
+  }
+
+  if(data=="MANUAL"){
+    document.getElementById("statusMode").innerHTML="MANUAL";
+  }
+}
+
+function simpanJadwal(){
+
+  let pagiOn  = document.getElementById("pagiOn").value;
+  let pagiOff = document.getElementById("pagiOff").value;
+
+  let soreOn  = document.getElementById("soreOn").value;
+  let soreOff = document.getElementById("soreOff").value;
+
+  let data =
+  "JADWAL|" +
+  pagiOn + "|" +
+  pagiOff + "|" +
+  soreOn + "|" +
+  soreOff;
+
+  client.publish(topic,data);
+
+  document.getElementById("statusMode").innerHTML="AUTO";
+
+  alert("JADWAL TERSIMPAN");
+}
+
+function updateClock(){
+
+  let now = new Date();
+
+  let h = now.getHours();
+  let m = now.getMinutes();
+  let s = now.getSeconds();
+
+  if(h<10) h="0"+h;
+  if(m<10) m="0"+m;
+  if(s<10) s="0"+s;
+
+  document.getElementById("jam").innerHTML =
+  h + ":" + m + ":" + s;
+}
+
+setInterval(updateClock,1000);
+
+</script>
+
+</body>
+</html>
